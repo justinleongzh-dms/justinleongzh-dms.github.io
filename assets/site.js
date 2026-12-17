@@ -1,5 +1,6 @@
 // Page behaviour: light and dark, the scroll story, and starting each figure when it comes into view.
-import { dmsFigure, countFigure, rootFigure, nameFigure } from './figures.js';
+import { countFigure, rootFigure } from './figures.js';
+import { hairpinFigure } from './hairpin.js';
 const $ = (s) => document.querySelector(s), root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -12,14 +13,17 @@ $('.look').addEventListener('click', () => {
 document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => { $('.menu').open = false; }));
 document.addEventListener('click', e => { if (!e.target.closest('.menu')) $('.menu').open = false; });
 
-// The strand. Each text step has a number (data-p); between two steps the shape is in between.
-const story = $('.story'), steps = [...document.querySelectorAll('.step')], bar = $('.bar');
-let mids = [];
-const measure = () => { mids = steps.map((s, i) => { const c = s.querySelector('.card'); const b = (c || s).getBoundingClientRect(); return i ? b.top + scrollY + b.height / 2 - innerHeight * (innerWidth < 820 ? 0.68 : 0.5) : 0; }); };
+// The story. The RNA folds a little between one text step and the next.
+const story = $('.story'), about = $('#about'), steps = [...document.querySelectorAll('.step:not(.open)')], bar = $('.bar');
+let mids = [], turnAt = 0;
+const measure = () => {
+  mids = steps.map(s => { const b = s.querySelector('.card').getBoundingClientRect(); return b.top + scrollY + b.height / 2 - innerHeight * (innerWidth < 820 ? 0.62 : 0.5); }); mids.unshift(mids[0] - innerHeight * 0.8);
+  const a = about.getBoundingClientRect(); turnAt = a.top + scrollY + a.height / 2 - innerHeight / 2;
+};
 const progress = () => {
   let k = 0; while (k < mids.length - 2 && scrollY >= mids[k + 1]) k++;
   const f = (scrollY - mids[k]) / (mids[k + 1] - mids[k]);
-  return Math.min(5, Math.max(0, k + Math.min(1, Math.max(0, (f - 0.16) / 0.68))));
+  return Math.min(5, Math.max(0, k + Math.min(1, Math.max(0, (f - 0.14) / 0.7))));
 };
 const onScroll = () => { bar.classList.toggle('in', scrollY > innerHeight * 0.5); bar.classList.toggle('off', story.getBoundingClientRect().bottom < 90); };
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', measure); measure(); onScroll(); document.fonts?.ready.then(measure);
@@ -33,11 +37,22 @@ const later = (el, fn) => { const o = new IntersectionObserver(([e]) => { if (e.
 
 (async () => {
   try {
-    const { Strand } = await import('./strand.js'), c = $('#strand'), s = new Strand(c, { still });
-    addEventListener('resize', () => s.resize()); s.p = progress();
-    loop(c, (t, dt) => { s.p = still ? Math.round(progress()) : progress(); s.frame(t, dt); });
-    window.__strand = s;
-  } catch (e) { root.classList.add('no3d'); }
+    const { Strand, describe, SEQ, NIGHT } = await import('./strand.js'), { LETTER } = await import('./molecule.js'), c = $('#strand'), tag = $('.tag'), track = $('.track'); let s;
+    // the sequence along the bottom: each letter lights up when its arm has folded
+    track.innerHTML = [...SEQ].map(l => `<i style="--c:${LETTER[l]}">${l}</i>`).join(''); const lets = [...track.children];
+    const onHover = (i) => {
+      lets.forEach((l, k) => l.classList.toggle('hot', k === i)); tag.hidden = i < 0; if (i < 0) return;
+      const d = describe(i); tag.innerHTML = `<b style="color:${LETTER[d.letter]}">${d.letter}${d.n}</b> ${d.where}<br>${d.pair ? 'pairs with ' + d.pair : 'not paired in a stem'}`;
+    };
+    s = new Strand(c, { still, onHover }); window.__strand = s; addEventListener('resize', () => s.resize());
+    lets.forEach((l, i) => { l.addEventListener('pointerenter', () => s.show(i)); l.addEventListener('pointerleave', () => s.show(-1)); });
+    const [thin, full] = $('#solid').children; [thin, full].forEach(b => { b.onclick = () => { thin.setAttribute('aria-pressed', b === thin); full.setAttribute('aria-pressed', b === full); s.solid(b === full); }; });
+    loop(c, (t, dt) => {
+      s.opening(scrollY < turnAt, 0); if (!s.open) s.p = still ? Math.round(progress()) : progress(); s.frame(t, dt);
+      lets.forEach((l, i) => { const on = s.lit[i] > 0.28; if (l.on !== on) { l.on = on; l.classList.toggle('on', on); } });
+      if (s.hot >= 0) { const [x, y] = s.where(s.hot); tag.style.transform = `translate(${Math.min(Math.max(x + 26, 8), innerWidth - 230)}px,${Math.max(70, y - 66)}px)`; }
+    });
+  } catch (e) { console.error(e); root.classList.add('no3d'); }
 })();
 later($('#bgl'), async () => { try { const { enzymeFigure } = await import('./enzyme.js'); enzymeFigure(loop, still); } catch (e) { root.classList.add('no3d'); } });
-later($('#dms'), () => dmsFigure(still)); later($('#count'), () => countFigure(still)); rootFigure(); later($('#codes'), () => nameFigure(still));
+later($('#dms'), hairpinFigure); later($('#count'), () => countFigure(still)); rootFigure();
