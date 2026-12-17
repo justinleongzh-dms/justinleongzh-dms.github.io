@@ -65,6 +65,10 @@ const H = {};
       hide: function () { if (node) { node.hidden = true; } }
     };
   })();
+  /* a mouse leaves at once; after a tap the label stays until the next tap */
+  var tapped = null;
+  H.leave = function (ev, off) { if (ev.pointerType === "mouse") { off(); } else { tapped = off; } };
+  document.addEventListener("pointerdown", function () { if (tapped) { tapped(); tapped = null; } }, true);
   /* ---------- the teaching hairpin ---------- */
   /* 16 bases: a stem of 5 base pairs and a loop of 6. Positions count from 0, as in the lab's data. */
   var seq = "GGCACAACAUAGUGCC".split("");
@@ -126,7 +130,7 @@ const H = {};
       g.appendChild(el("circle", { "class": "mk", cx: dx / d * 17, cy: dy / d * 17, r: 6.5 }));
       if (o.onPick) { H.press(g, function () { o.onPick(k); }); }
       g.addEventListener("pointerenter", function () { hover(k, g); });
-      g.addEventListener("pointerleave", function () { hover(null); });
+      g.addEventListener("pointerleave", function (ev) { H.leave(ev, function () { hover(null); }); });
       svg.appendChild(g); gs.push(g);
     });
     var hoverFns = [];
@@ -211,7 +215,7 @@ const H = {};
       var x = x0 + 5 + i * w;
       var c = el("rect", { x: x - 3, y: y0 - h - 4, width: w, height: h + 40, rx: 4, "class": "col" });
       c.addEventListener("pointerenter", function () { H.tip.show(rects[i], say(i), c); hoverFns.forEach(function (f) { f(i); }); });
-      c.addEventListener("pointerleave", function () { H.tip.hide(); hoverFns.forEach(function (f) { f(null); }); });
+      c.addEventListener("pointerleave", function (ev) { H.leave(ev, function () { H.tip.hide(); hoverFns.forEach(function (f) { f(null); }); }); });
       svg.appendChild(c); cols.push(c);
       var r = el("rect", { x: x, y: y0 - h, width: w - 6, height: h, rx: 2, "class": "bar", "pointer-events": "none" });
       r.style.transform = "scaleY(0.012)";
@@ -390,12 +394,13 @@ const H = {};
       if (!drag) { return; }
       var was = drag; drag = null; lastTouch = performance.now();
       canvas.style.cursor = hoverId === null ? "grab" : "pointer";
+      if (!was.moved && ev.pointerType !== "mouse") { setHover(pick(ev)); }
       if (!was.moved && o.onPick) { var id = pick(ev); if (id !== null) { o.onPick(id); } }
       kick();
     }
     canvas.addEventListener("pointerup", end);
-    canvas.addEventListener("pointercancel", function () { drag = null; });
-    canvas.addEventListener("pointerleave", function () { if (!drag) { setHover(null); } });
+    canvas.addEventListener("pointercancel", function () { drag = null; setHover(null); });
+    canvas.addEventListener("pointerleave", function (ev) { if (!drag && ev.pointerType === "mouse") { setHover(null); } });
     canvas.addEventListener("keydown", function (ev) {
       var step = { ArrowLeft: [0.2, 0], ArrowRight: [-0.2, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[ev.key];
       if (!step) { return; }

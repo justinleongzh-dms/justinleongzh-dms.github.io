@@ -1,6 +1,4 @@
 // Page behaviour: light and dark, the scroll story, and starting each figure when it comes into view.
-import { countFigure, rootFigure } from './figures.js';
-import { hairpinFigure } from './hairpin.js';
 const $ = (s) => document.querySelector(s), root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -17,7 +15,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.menu')) $('.me
 const story = $('.story'), about = $('#about'), steps = [...document.querySelectorAll('.step:not(.open)')], bar = $('.bar');
 let mids = [], turnAt = 0;
 const measure = () => {
-  mids = steps.map(s => { const b = s.querySelector('.card').getBoundingClientRect(); return b.top + scrollY + b.height / 2 - innerHeight * (innerWidth < 820 ? 0.62 : 0.5); }); mids.unshift(mids[0] - innerHeight * 0.8);
+  mids = steps.map(s => { const b = s.querySelector('.card').getBoundingClientRect(); return b.top + scrollY + b.height / 2 - innerHeight * (innerWidth < 820 && innerHeight > 520 ? 0.62 : 0.5); }); mids.unshift(mids[0] - innerHeight * 0.8);
   const a = about.getBoundingClientRect(); turnAt = a.top + scrollY + a.height / 2 - innerHeight / 2;
 };
 const progress = () => {
@@ -55,4 +53,8 @@ const later = (el, fn) => { const o = new IntersectionObserver(([e]) => { if (e.
   } catch (e) { console.error(e); root.classList.add('no3d'); }
 })();
 later($('#bgl'), async () => { try { const { enzymeFigure } = await import('./enzyme.js'); enzymeFigure(loop, still); } catch (e) { root.classList.add('no3d'); } });
-later($('#dms'), hairpinFigure); later($('#count'), () => countFigure(still)); rootFigure();
+// each figure loads on its own, so one lost file on a weak connection can't stop the others
+const figure = async (file, start) => { try { start(await import(file)); } catch (e) { console.error(e); } };
+later($('#dms'), () => figure('./hairpin.js', m => m.hairpinFigure()));
+later($('#count'), () => figure('./figures.js', m => m.countFigure(still)));
+later($('#root-c'), () => figure('./figures.js', m => m.rootFigure()));

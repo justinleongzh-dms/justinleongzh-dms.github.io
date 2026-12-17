@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#06080d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Ysabeau-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=9be1890f">
+<link rel="stylesheet" href="assets/site.css?v=49ce896c">
 <script>try{const t=localStorage.getItem('look')||'dark';document.documentElement.dataset.look=t}catch(e){}</script>
 </head>
 <body>
@@ -44,7 +44,7 @@
           <p>PhD student in chemistry<br>Yesselman Lab, University of Nebraska–Lincoln</p></div>
         <p class="acts"><a class="btn" href="cv.html">CV</a><a class="line" href="mailto:jleong3@huskers.unl.edu">Email me</a></p>
       </div>
-      <p class="hint">A real RNA, atom by atom. Drag to turn it. Point at a letter to see what it is.</p>
+      <p class="hint">A real RNA, atom by atom. Drag to turn it. <span class="mouse">Point at</span><span class="touch">Tap</span> a letter to see what it is.</p>
     </div>
     <section class="about" id="about">
       <figure><img src="photos/portrait.webp" width="900" height="900" alt="Justin Leong in a dark coat, a pale knit sweater and glasses"></figure>
@@ -79,7 +79,7 @@
       <h2>Four arms, one shape</h2>
       <p>Four places, four arms. A transfer RNA also has four arms, and they pack into one compact shape. This is a real one, from yeast, with all 1,652 atoms where the crystal structure puts them.</p>
       <div class="seg" id="solid" role="group" aria-label="How the RNA is drawn"><button type="button" aria-pressed="true">Sticks</button><button type="button" aria-pressed="false">Full-size atoms</button></div>
-      <p class="note">Drag to turn it. Hydrogens are left out. Structure: <a href="https://www.rcsb.org/structure/1EHZ">PDB 1EHZ</a></p></div></div>
+      <p class="note">Drag to turn it. <span class="mouse">Point at</span><span class="touch">Tap</span> a letter to see what it is. Hydrogens are left out. Structure: <a href="https://www.rcsb.org/structure/1EHZ">PDB 1EHZ</a></p></div></div>
   </div>
 </section>
 
@@ -94,7 +94,7 @@
       <div class="seg" id="hp-seg" role="group" aria-label="What is in the tube"><button type="button" data-v="none" aria-pressed="true">RNA only</button><button type="button" data-v="dms" aria-pressed="false">Add DMS</button><button type="button" data-v="lig" aria-pressed="false">DMS + ligand</button></div>
       <div class="say" id="hp-say" aria-live="polite"></div></div>
     <div class="hp-stage">
-      <div class="hp-top"><span>Drag to turn it. Point at a letter.</span><div class="seg small" id="hp-view" role="group" aria-label="How the RNA is drawn"><button type="button" data-v="3d" aria-pressed="true">3D model</button><button type="button" data-v="flat" aria-pressed="false">Flat drawing</button></div></div>
+      <div class="hp-top"><span>Drag to turn it. <span class="mouse">Point at</span><span class="touch">Tap</span> a letter.</span><div class="seg small" id="hp-view" role="group" aria-label="How the RNA is drawn"><button type="button" data-v="3d" aria-pressed="true">3D model</button><button type="button" data-v="flat" aria-pressed="false">Flat drawing</button></div></div>
       <div class="hp-box"><canvas id="hp-3d" role="img" aria-label="A simple 3D model of an RNA hairpin of 16 letters: a stem of five base pairs with a loop of six on top. Yellow marks show where DMS has reacted. Use the arrow keys to turn it."></canvas><div id="hp-flatbox" hidden><svg id="hp-flat" role="img" aria-label="The same hairpin as a flat drawing"></svg></div></div>
       <svg id="hp-bars" role="img" aria-label="Bar chart of the reactivity at each of the 16 positions"></svg>
       <p class="note">A teaching figure with made-up numbers.</p></div>
@@ -144,7 +144,7 @@
   <div class="fig">
     <div class="fig-txt"><h2>Teaching a computer to see roots</h2>
       <p>In the Brady Lab I labeled microscope images of plant roots, cell by cell, so that a model could learn to do it. The wider goal is crops with stronger root barriers against <i>Striga</i>, a parasitic plant.</p>
-      <p>Try it. Pick a label, then click or brush across the cells.</p>
+      <p>Try it. Pick a label, then <span class="mouse">click</span><span class="touch">tap</span> or brush across the cells.</p>
       <div class="ctl labels" role="group" aria-label="Labels"><button type="button" data-k="air" aria-pressed="true"><i style="background:#ffc83a"></i>Air space</button><button type="button" data-k="wall" aria-pressed="false"><i style="background:#f0727c"></i>Barrier layer</button><button type="button" data-k="xy" aria-pressed="false"><i style="background:#4f7cff"></i>Water vessel</button><button type="button" data-k="cor" aria-pressed="false"><i style="background:#4fb79a"></i>Ordinary cell</button><button type="button" class="ans">Show the answer</button></div></div>
     <div class="fig-art pane"><canvas id="root-c" width="1000" height="1000" role="img" aria-label="A drawing of a root cut across, made of cells you can colour"></canvas><p class="note" id="root-note" aria-live="polite">A drawing, not a real image.</p></div>
   </div>
@@ -191,7 +191,7 @@
 </section>
 </main>
 <footer><p>Justin Zhi Hong Leong, Lincoln, Nebraska</p><p>Structures from the Protein Data Bank. 3D drawn with three.js. Photos: <a href="https://commons.wikimedia.org/wiki/File:Penang_Hill_in_2023_03.jpg">Penang Hill</a> by Renek78 (CC0), <a href="https://commons.wikimedia.org/wiki/File:De_Anza_College_1_2018-08-12.jpg">De Anza College</a> by FASTILY (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped).</p><a href="#top">Back to the start</a></footer>
-<script type="importmap">{"imports": {"./assets/enzyme-data.js": "./assets/enzyme-data.js?v=d5c18fc1", "./assets/enzyme.js": "./assets/enzyme.js?v=96a35974", "./assets/figures.js": "./assets/figures.js?v=9b6bb14b", "./assets/hairpin.js": "./assets/hairpin.js?v=e4c64eb3", "./assets/molecule.js": "./assets/molecule.js?v=2d1d200d", "./assets/ribbon.js": "./assets/ribbon.js?v=4fe12c71", "./assets/site.js": "./assets/site.js?v=4ee9ddb6", "./assets/strand.js": "./assets/strand.js?v=eda5f711", "./assets/trna-atoms.js": "./assets/trna-atoms.js?v=06837a2f", "./assets/trna-data.js": "./assets/trna-data.js?v=0aed0fb1"}}</script>
-<script type="module" src="assets/site.js?v=4ee9ddb6"></script>
+<script type="importmap">{"imports": {"./assets/enzyme-data.js": "./assets/enzyme-data.js?v=d5c18fc1", "./assets/enzyme.js": "./assets/enzyme.js?v=96a35974", "./assets/figures.js": "./assets/figures.js?v=9b6bb14b", "./assets/hairpin.js": "./assets/hairpin.js?v=3e6ea93c", "./assets/molecule.js": "./assets/molecule.js?v=2d1d200d", "./assets/ribbon.js": "./assets/ribbon.js?v=4fe12c71", "./assets/site.js": "./assets/site.js?v=0bafa57c", "./assets/strand.js": "./assets/strand.js?v=339b317c", "./assets/trna-atoms.js": "./assets/trna-atoms.js?v=06837a2f", "./assets/trna-data.js": "./assets/trna-data.js?v=0aed0fb1"}}</script>
+<script type="module" src="assets/site.js?v=0bafa57c"></script>
 </body>
 </html>

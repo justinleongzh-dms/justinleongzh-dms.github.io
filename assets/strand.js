@@ -190,7 +190,8 @@ export class Strand {
     const c = this.canvas; let last = null, moved = 0;
     c.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; moved = 0; c.setPointerCapture(e.pointerId); c.classList.add('held'); });
     const up = (e) => { if (last && moved < 6 && e.pointerType !== 'mouse') this.show(this.pick(e), 'model'); last = null; c.classList.remove('held'); };
-    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('pointerleave', () => this.show(-1, 'model'));
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', () => { last = null; c.classList.remove('held'); this.show(-1, 'model'); });   // a finger that starts to scroll
+    c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') this.show(-1, 'model'); });   // after a tap the label stays
     c.addEventListener('pointermove', e => {
       if (last) {
         moved += Math.abs(e.clientX - last[0]) + Math.abs(e.clientY - last[1]);
