@@ -58,3 +58,20 @@ const figure = async (file, start) => { try { start(await import(file)); } catch
 later($('#dms'), () => figure('./hairpin.js', m => m.hairpinFigure()));
 later($('#count'), () => figure('./figures.js', m => m.countFigure(still)));
 later($('#root-c'), () => figure('./figures.js', m => m.rootFigure()));
+// gallery: a photo opens large; a click, a tap or Esc closes it
+const big = document.createElement('dialog');
+big.className = 'lightbox';
+big.innerHTML = '<img alt=""><p></p>';
+document.body.append(big);
+big.addEventListener('click', () => big.close());
+document.querySelectorAll('.wall a').forEach(a => a.addEventListener('click', e => {
+  if (!big.showModal) return;   // very old browsers just open the photo file
+  e.preventDefault();
+  const img = big.firstChild;
+  img.src = a.href;
+  img.alt = a.firstChild.alt;
+  big.lastChild.textContent = a.parentNode.querySelector('figcaption').textContent;
+  big.classList.toggle('long', a.hasAttribute('data-long'));
+  big.showModal();
+  big.scrollTop = 0;
+}));
