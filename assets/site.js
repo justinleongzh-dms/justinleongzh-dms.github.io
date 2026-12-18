@@ -104,3 +104,15 @@ else {
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !held) clip.play().catch(() => { clip.controls = true; }); else clip.pause(); }, { threshold: 0.5 }).observe(clip);
   clip.addEventListener('click', () => { held = !clip.paused; if (held) clip.pause(); else clip.play(); });
 }
+// the menu marks the part of the page you are in: the last heading that has passed two fifths of the way down the screen
+const links = [...document.querySelectorAll('.bar nav a, .menu div a')];
+const parts = [...document.querySelectorAll('.bar nav a')].map(a => document.querySelector(a.hash));
+const mark = () => {
+  let now = '';
+  for (const p of parts) if (p.getBoundingClientRect().top <= innerHeight * 0.4) now = '#' + p.id;
+  if (innerHeight + scrollY >= root.scrollHeight - 4) now = '#contact';   // the end of the page
+  links.forEach(a => { if (a.hash === now) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+};
+addEventListener('scroll', mark, { passive: true });
+addEventListener('resize', mark);
+mark();
