@@ -58,13 +58,34 @@ const figure = async (file, start) => { try { start(await import(file)); } catch
 later($('#dms'), () => figure('./hairpin.js', m => m.hairpinFigure()));
 later($('#count'), () => figure('./figures.js', m => m.countFigure(still)));
 later($('#root-c'), () => figure('./figures.js', m => m.rootFigure()));
-// gallery: a photo opens large; a click, a tap or Esc closes it
+// gallery: photos are dealt into columns, each to the shortest one, so they read newest first from left to right
+const wall = document.querySelector('.wall');
+const photos = [...wall.children];
+const deal = () => {
+  const n = innerWidth <= 820 ? 2 : 3;
+  if (wall.dataset.n == n) return;
+  wall.dataset.n = n;
+  wall.classList.add('rows');
+  wall.textContent = '';
+  const cols = [];
+  const tall = [];
+  for (let i = 0; i < n; i++) { cols.push(wall.appendChild(document.createElement('div'))); tall.push(0); }
+  photos.forEach(f => {
+    const i = tall.indexOf(Math.min(...tall));
+    const img = f.querySelector('img');
+    cols[i].append(f);
+    tall[i] += img.height / img.width + 0.2;   // its shape, plus room for the caption
+  });
+};
+deal();
+addEventListener('resize', deal);
+// a photo opens large; a click, a tap or Esc closes it
 const big = document.createElement('dialog');
 big.className = 'lightbox';
 big.innerHTML = '<img alt=""><p></p>';
 document.body.append(big);
 big.addEventListener('click', () => big.close());
-document.querySelectorAll('.wall a').forEach(a => a.addEventListener('click', e => {
+wall.querySelectorAll('a').forEach(a => a.addEventListener('click', e => {
   if (!big.showModal) return;   // very old browsers just open the photo file
   e.preventDefault();
   const img = big.firstChild;
@@ -75,3 +96,11 @@ document.querySelectorAll('.wall a').forEach(a => a.addEventListener('click', e 
   big.showModal();
   big.scrollTop = 0;
 }));
+// the robot clip plays only while it is on screen; a click pauses it
+const clip = document.querySelector('.robot video');
+if (matchMedia('(prefers-reduced-motion:reduce)').matches) clip.controls = true;
+else {
+  let held = false;
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !held) clip.play().catch(() => { clip.controls = true; }); else clip.pause(); }, { threshold: 0.5 }).observe(clip);
+  clip.addEventListener('click', () => { held = !clip.paused; if (held) clip.pause(); else clip.play(); });
+}
